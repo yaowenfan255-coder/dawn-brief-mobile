@@ -1,0 +1,10 @@
+﻿{
+  "name": "dawn-brief-mobile",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "collect": "node scripts/collect.mjs"
+  },
+  "engines": { "node": ">=24" }
+}

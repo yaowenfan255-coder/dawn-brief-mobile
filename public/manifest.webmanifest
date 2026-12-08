@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "晨读 · 全球热点",
+  "short_name": "晨读",
+  "description": "每天早上，读一份由全球 50 多家媒体汇编的热点晨报。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0a0b0d",
+  "theme_color": "#0a0b0d",
+  "categories": ["news", "magazines"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "今日晨报", "short_name": "晨报", "url": "./#/home", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "实时流", "short_name": "实时", "url": "./#/feed", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0b0d" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="晨读" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>晨读 · 全球热点</title>
+  <base href="./" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./m.css?v=9" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="appbar" id="appbar"></header>
+  <div class="ptr" id="ptr"><span class="ptr-ring"></span><span class="ptr-text">下拉刷新</span></div>
+  <main class="app" id="app" role="main"></main>
+  <button class="new-pill" id="newPill" hidden></button>
+  <nav class="tabbar" id="tabbar" aria-label="主导航"></nav>
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet-backdrop" data-act="close-sheet"></div>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-grab"></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden role="status"></div>
+  <script src="./static-api.js"></script>
+  <script type="module" src="./m.js?v=9"></script>
+</body>
+</html>

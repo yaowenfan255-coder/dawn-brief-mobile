@@ -1,0 +1,108 @@
+name: build-apk
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Ensure signing keystore
+        run: |
+          git checkout -B main
+          if [ ! -f android/app/dawn.jks ]; then
+            keytool -genkeypair -v \
+              -keystore android/app/dawn.jks \
+              -storepass dawnbrief2026 -keypass dawnbrief2026 \
+              -alias dawn -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Dawn Brief, OU=Personal, O=Dawn, L=Shanghai, ST=Shanghai, C=CN"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add android/app/dawn.jks
+            git commit -m "add apk signing keystore [skip ci]" || true
+            git push origin main || true
+          fi
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build release APK
+        run: gradle -p android :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Copy APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk dawn-brief.apk
+
+      - name: Verify APK
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dawn-brief.apk
+          ls -lh dawn-brief.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-brief-apk
+          path: dawn-brief.apk
+          retention-days: 14
+
+      - name: Publish APK to Pages
+        run: |
+          mkdir -p public/download
+          cp dawn-brief.apk public/download/dawn-brief.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/download/dawn-brief.apk
+          git commit -m "publish apk build ${{ github.run_number }} [skip ci]" || true
+          git push origin main || true
+
+      - name: Trigger Pages deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" \
+            -d '{"ref":"main"}' || true
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.0.${{ github.run_number }}
+          name: 晨读 APK v1.0.${{ github.run_number }}
+          files: dawn-brief.apk
+          make_latest: true
+          body: |
+            晨读 · 安卓安装包（直接下载安装，Android 7+）。
+
+            安装后如提示「未知来源」，在浏览器/文件管理器设置里允许本次安装即可。
+            应用加载云端晨读，数据每 20 分钟更新，不需要电脑。

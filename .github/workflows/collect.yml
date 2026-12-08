@@ -1,0 +1,61 @@
+name: collect-and-deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: restore translation cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/translations.json
+          key: tr-${{ github.run_id }}
+          restore-keys: tr-
+
+      - name: collect news
+        run: node scripts/collect.mjs
+
+      - name: save translation cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/translations.json
+          key: tr-${{ github.run_id }}
+
+      - name: setup pages
+        uses: actions/configure-pages@v5
+
+      - name: upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
